@@ -2,9 +2,9 @@
 
 - **Target:** npm registry. Nothing is hosted: no server, no container, no DNS.
 - **URL:** https://www.npmjs.com/package/headless-seo-check and https://github.com/borntojesus/KT-HEADLESS-SEO-CHECK (public)
-- **Build:** `npm run build` (runs inside `npm test` and `prepublishOnly`)
+- **Build:** `pnpm run build` (runs inside `npm test` and `prepublishOnly`)
 - **Release:** manual, from the Mac, by Dmytro:
-  1. `npm test` (offline, must be green)
+  1. `pnpm test` (offline, must be green)
   2. bump `version` in `package.json`, commit, `git tag vX.Y.Z`
   3. `npm publish` (the `prepublishOnly` script runs the tests again; `files` ships only `dist`, README, LICENSE)
   4. `git push origin main --tags`

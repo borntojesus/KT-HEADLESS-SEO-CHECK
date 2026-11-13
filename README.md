@@ -211,8 +211,8 @@ Add `--json > report.json` and upload the file as an artifact if you want to dif
 ```sh
 git clone https://github.com/borntojesus/KT-HEADLESS-SEO-CHECK
 cd KT-HEADLESS-SEO-CHECK
-npm install
-npm test        # builds, then runs the tests against local fixture servers, no network needed
+pnpm install
+pnpm test        # builds, then runs the tests against local fixture servers, no network needed
 node dist/cli.js https://example.com
 ```
 

@@ -4,16 +4,16 @@
 
 - **Class:** OURS (personal, `personal/KT-KIT/`, git identity borntojesus, public repo `borntojesus/KT-HEADLESS-SEO-CHECK`, push straight to `main` on request)
 - **Stack:** Node 22 + TypeScript (ESM, `tsc` to `dist/`), deps only `node-html-parser` and `fast-xml-parser`, global `fetch`, tests with `node:test`
-- **Dev:** no server, no port. `node dist/cli.js <url>` after `npm run build`
+- **Dev:** no server, no port. `node dist/cli.js <url>` after `pnpm run build`
 - **Deploy:** npm package, see [DEPLOY.md](DEPLOY.md). Spec: [docs/SPEC.md](docs/SPEC.md)
 - **Why it exists:** public proof for the "headless technical SEO" brand goal (BR-CONTENT-LAB `docs/challenge/strategy.md` §1.1a)
 
 ## Commands
 
 ```sh
-npm install
-npm run build    # rm -rf dist, tsc, chmod +x dist/cli.js
-npm test         # build + node --test "test/*.test.js"; offline, local fixture servers only
+pnpm install
+pnpm run build    # rm -rf dist, tsc, chmod +x dist/cli.js
+pnpm test         # build + node --test "test/*.test.js"; offline, local fixture servers only
 node dist/cli.js https://example.com --max-pages 10 [--json] [--only nojs,canonical]
 ```
 
@@ -31,7 +31,7 @@ test/            one test file per check + cli.test.js (spawns dist/cli.js); hel
 
 ## Gotchas / non-obvious
 
-- Tests import from `dist/`, so always run `npm test` (it builds first), not `node --test` alone. Use the glob `test/*.test.js`: a bare `test/` directory argument fails on newer Node.
+- Tests import from `dist/`, so always run `pnpm test` (it builds first), not `node --test` alone. Use the glob `test/*.test.js`: a bare `test/` directory argument fails on newer Node.
 - Every URL is fetched once per run through `Fetcher.fetchOnce`; checks must go through the fetcher, never call `fetch` directly.
 - `loadPage` skips HTML analysis for responses with a non-HTML content type (sitemaps often list JSON or images). A missing content type counts as HTML so fixtures stay simple.
 - The start URL is always `pages[0]`; the CLI uses `status === 0` there to exit 2.
