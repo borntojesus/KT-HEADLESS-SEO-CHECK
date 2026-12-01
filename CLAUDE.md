@@ -6,6 +6,7 @@
 - **Stack:** Node 22 + TypeScript (ESM, `tsc` to `dist/`), deps only `node-html-parser` and `fast-xml-parser`, global `fetch`, tests with `node:test`
 - **Dev:** no server, no port. `node dist/cli.js <url>` after `pnpm run build`
 - **Deploy:** npm package, see [DEPLOY.md](DEPLOY.md). Spec: [docs/SPEC.md](docs/SPEC.md)
+- **Status:** active — last commit 2026-11-13, prod https://www.npmjs.com
 - **Why it exists:** public proof for the "headless technical SEO" brand goal (BR-CONTENT-LAB `docs/challenge/strategy.md` §1.1a)
 
 ## Commands
