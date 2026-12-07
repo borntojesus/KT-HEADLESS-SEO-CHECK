@@ -9,8 +9,18 @@ const xml = { "content-type": "application/xml" };
 const html = { "content-type": "text/html; charset=utf-8" };
 
 const words = (n) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
+const SITE_LD =
+  '<script type="application/ld+json">' +
+  JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": "https://example.test/#org", name: "Example", url: "https://example.test/" },
+      { "@type": "WebSite", "@id": "https://example.test/#website", name: "Example", url: "https://example.test/", publisher: { "@id": "https://example.test/#org" } },
+    ],
+  }) +
+  "</script>";
 const goodPage = (self, extra = "") =>
-  `<html><head><title>T</title><meta name="description" content="d"><link rel="canonical" href="${self}">${extra}</head>` +
+  `<html><head><title>T</title><meta name="description" content="d"><link rel="canonical" href="${self}">${SITE_LD}${extra}</head>` +
   `<body><h1>Hello</h1><p>${words(200)}</p><a href="/a">a</a><a href="/b">b</a><a href="/c">c</a></body></html>`;
 
 let good;
@@ -83,7 +93,7 @@ test("JSON output is identical across runs and issues are sorted", async () => {
   assert.equal(a.stdout, b.stdout);
   const { issues } = JSON.parse(a.stdout);
   assert.ok(issues.length > 0);
-  const order = ["redirects", "canonical", "hreflang", "sitemap", "nojs", "robots"];
+  const order = ["redirects", "canonical", "hreflang", "sitemap", "nojs", "robots", "jsonld", "breadcrumb"];
   for (let i = 1; i < issues.length; i++) {
     const p = issues[i - 1];
     const c = issues[i];

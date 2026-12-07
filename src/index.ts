@@ -1,7 +1,9 @@
 import { Fetcher } from "./fetch.js";
 import { buildContext, pageSummaries } from "./pages.js";
+import { breadcrumb } from "./checks/breadcrumb.js";
 import { canonical } from "./checks/canonical.js";
 import { hreflang } from "./checks/hreflang.js";
+import { jsonld } from "./checks/jsonld.js";
 import { nojs } from "./checks/nojs.js";
 import { redirects } from "./checks/redirects.js";
 import { robots } from "./checks/robots.js";
@@ -12,7 +14,7 @@ import { CHECKS } from "./types.js";
 import type { CheckName, Options, Report } from "./types.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
-const RUNNERS: Record<CheckName, Check> = { redirects, canonical, hreflang, sitemap, nojs, robots };
+const RUNNERS: Record<CheckName, Check> = { redirects, canonical, hreflang, sitemap, nojs, robots, jsonld, breadcrumb };
 
 /** Fill in defaults for everything except the start URL. */
 export function resolveOptions(input: Partial<Options> & { startUrl: string }): Options {

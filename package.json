@@ -1,7 +1,7 @@
 {
   "name": "headless-seo-check",
   "version": "0.1.0",
-  "description": "Technical SEO checks for headless and JavaScript sites: redirects, canonical, hreflang, sitemap, raw HTML without JS, robots.txt AI bot blocks.",
+  "description": "Technical SEO checks for headless and JavaScript sites: redirects, canonical, hreflang, sitemap, raw HTML without JS, robots.txt AI bot blocks, JSON-LD and breadcrumbs.",
   "type": "module",
   "bin": {
     "headless-seo-check": "dist/cli.js"
@@ -37,6 +37,8 @@
     "sitemap",
     "redirects",
     "ai-crawlers",
+    "json-ld",
+    "structured-data",
     "cli"
   ],
   "author": "Dmytro Antonyuk",

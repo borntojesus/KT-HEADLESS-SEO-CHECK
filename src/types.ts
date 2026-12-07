@@ -1,6 +1,6 @@
 export type Level = "error" | "warn" | "info";
 
-export type CheckName = "redirects" | "canonical" | "hreflang" | "sitemap" | "nojs" | "robots";
+export type CheckName = "redirects" | "canonical" | "hreflang" | "sitemap" | "nojs" | "robots" | "jsonld" | "breadcrumb";
 
 export const CHECKS: readonly CheckName[] = [
   "redirects",
@@ -9,6 +9,8 @@ export const CHECKS: readonly CheckName[] = [
   "sitemap",
   "nojs",
   "robots",
+  "jsonld",
+  "breadcrumb",
 ];
 
 export interface Issue {

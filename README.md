@@ -1,6 +1,6 @@
 # headless-seo-check
 
-A small command line tool that audits the technical SEO of headless and JavaScript sites (Next.js, Nuxt, Astro, Remix, single page apps). It fetches the raw HTML, the way a crawler that does not run JavaScript sees it, and checks redirects, canonicals, hreflang, the sitemap, the content that exists before any script runs, and robots.txt.
+A small command line tool that audits the technical SEO of headless and JavaScript sites (Next.js, Nuxt, Astro, Remix, single page apps). It fetches the raw HTML, the way a crawler that does not run JavaScript sees it, and checks redirects, canonicals, hreflang, the sitemap, the content that exists before any script runs, robots.txt, JSON-LD structured data and breadcrumbs.
 
 ## Why
 
@@ -11,6 +11,7 @@ Sites built on a JavaScript framework tend to break technical SEO in the same fe
 - hreflang clusters where the pages do not link back to each other
 - sitemaps full of redirecting, broken or noindex URLs
 - pages that are an empty shell until JavaScript runs
+- structured data that only appears after hydration, is invalid, or promises rich results Google no longer shows
 
 Google renders JavaScript, but late. Many other crawlers do not render it at all, including most AI crawlers (GPTBot, ClaudeBot, PerplexityBot). If the content is not in the first HTML response, they do not see it. This tool looks at exactly that response. It needs no browser, runs in a few seconds and fits in CI.
 
@@ -40,7 +41,7 @@ The start URL first, then the URLs from the sitemap, up to `--max-pages`. Sitema
 | `--timeout ms` | 15000 | Timeout per request. |
 | `--user-agent ua` | `headless-seo-check/<version> (+repo url)` | User agent sent with every request. |
 | `--json` | off | Print the report as JSON instead of text. |
-| `--only list` | all checks | Comma separated list of checks to run: `redirects`, `canonical`, `hreflang`, `sitemap`, `nojs`, `robots`. |
+| `--only list` | all checks | Comma separated list of checks to run: `redirects`, `canonical`, `hreflang`, `sitemap`, `nojs`, `robots`, `jsonld`, `breadcrumb`. |
 | `--redirects file.csv` | none | Migration map, one `old,new` pair per line. A header row and `#` comments are skipped. Old and new may be paths or full URLs. |
 | `--fail-on level` | `error` | `error`, `warn` or `never`. Decides the exit code. |
 | `-h`, `--help` | | Show help. |
@@ -150,6 +151,39 @@ robots.txt is fetched once.
 | `robots-start-blocked` | error | robots.txt disallows the start URL for `*` or Googlebot. |
 | `robots-ai-bot-blocked` | info | GPTBot, ClaudeBot, PerplexityBot, Google-Extended or OAI-SearchBot is blocked. This can be a deliberate choice. |
 
+### jsonld
+
+Every `<script type="application/ld+json">` in the raw HTML is parsed and validated against a rule table of 20 types (Organization, WebSite, BreadcrumbList, Article, Product, Review, LocalBusiness, Event, SoftwareApplication, VideoObject, JobPosting, Recipe, QAPage, DiscussionForumPosting, ProfilePage, ItemList, Dataset, Service, MedicalOrganization, FAQPage). The table is mirrored from `@kt/seo-kit` and its library at https://design-system.antonyuk.org/seo/, verified against Google Search Central on 2026-12-07. FAQPage only ever gets an info note: FAQ rich results are gone for every site since 2026-05-07.
+
+| Id | Level | Meaning |
+| --- | --- | --- |
+| `jsonld-missing` | warn | No JSON-LD on the page. |
+| `jsonld-invalid-json` | error | A JSON-LD block is not valid JSON. |
+| `jsonld-bad-context` | error | `@context` is missing or is not `https://schema.org`. |
+| `jsonld-no-type` | error | A node has no `@type`. |
+| `jsonld-required-missing` | error | A property Google requires for the type is missing. |
+| `jsonld-recommended-missing` | info | A recommended property is missing. |
+| `jsonld-relative-url` | warn | A URL property (`url`, `item`, `logo`, `image`, `@id`, ...) is not absolute. |
+| `jsonld-bad-date` | warn | A date is not ISO 8601. |
+| `jsonld-deprecated-type` | warn | A type Google retired (HowTo, ClaimReview, SpecialAnnouncement, Quiz, Vehicle, Occupation). |
+| `jsonld-duplicate-organization` | warn | Several different Organization nodes on one page. |
+| `jsonld-dangling-ref` | warn | An `@id` reference that no audited page defines. |
+| `jsonld-breadcrumb-position` | error | BreadcrumbList positions are not 1, 2, 3 in order. |
+| `jsonld-breadcrumb-no-item` | error | A crumb other than the last has no URL. |
+| `jsonld-faq-no-rich-result` | info | FAQPage present: fine for entities and AI answers, no rich result. |
+| `jsonld-searchaction` | info | WebSite SearchAction: the sitelinks search box went away in 2024-11. |
+| `jsonld-home-entities` | info | The home page has no Organization (or Person) or no WebSite node. |
+
+### breadcrumb
+
+A visible trail is an element whose `aria-label`, class or id contains "breadcrumb", or microdata `BreadcrumbList`.
+
+| Id | Level | Meaning |
+| --- | --- | --- |
+| `breadcrumb-jsonld-missing` | warn | A visible trail without BreadcrumbList JSON-LD. |
+| `breadcrumb-name-mismatch` | warn | BreadcrumbList names that the visible trail does not show. |
+| `breadcrumb-not-visible` | info | BreadcrumbList JSON-LD with no visible trail in the raw HTML. |
+
 ## JSON output
 
 ```json
@@ -222,7 +256,6 @@ v0.2:
 
 - `--render`: fetch the page with Playwright as well and diff the raw text against the rendered text
 - link crawling beyond the sitemap
-- structured data checks
 
 Not planned: Core Web Vitals, general content scoring.
 
